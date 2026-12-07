@@ -499,7 +499,13 @@ class AdvancedAction(workflows.Action):
         required=False,
         min_value=1,
         initial=1,
-        help_text=_('Specify the number of replicas to be created'))
+        help_text=_('Specify the number of replicas to be created'),
+        # Only a replica takes a count; hide it for the other states.
+        widget=forms.NumberInput(attrs={
+            'class': 'switched',
+            'data-switch-on': 'initial_state',
+            'data-initial_state-master': _('Replica Count')
+        }))
 
     def __init__(self, request, *args, **kwargs):
         if args[0]:

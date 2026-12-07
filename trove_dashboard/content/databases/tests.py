@@ -1067,6 +1067,17 @@ class DatabaseTests(test.TestCase):
         dash_api.nova: ('availability_zone_list',),
         policy: ('check',),
     })
+    def test_replica_count_shows_only_for_a_replica(self):
+        # Restoring a backup or starting empty creates one instance; the
+        # count field must switch with the initial state like master does.
+        attrs = create_instance.AdvancedAction.base_fields[
+            'replica_count'].widget.attrs
+        self.assertEqual('switched', attrs.get('class'))
+        self.assertEqual('initial_state', attrs.get('data-switch-on'))
+        self.assertIn('data-initial_state-master', attrs)
+        self.assertNotIn('data-initial_state-backup', attrs)
+        self.assertNotIn('data-initial_state-none', attrs)
+
     def test_create_replica_instance(self):
         self.mock_check.return_value = True
         self.mock_datastore_flavors.return_value = self.flavors.list()
