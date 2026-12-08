@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{% trans "Database Versions" %}{% endblock %}
+
+{% block main %}
+  <p>{% blocktrans trimmed %}
+    The versions of each database users can launch. An instance runs the
+    database image of its version number, pulled by the guest when the
+    instance is created, so a new release of a database is offered by
+    adding its version here once its image is in the registry.
+  {% endblocktrans %}</p>
+  {% if managed %}
+  <p>{% blocktrans trimmed %}
+    Versions managed by the deployment are written back by it on every
+    upgrade of the database service; change them in the deployment.
+  {% endblocktrans %}</p>
+  {% endif %}
+  {{ table.render }}
+{% endblock %}

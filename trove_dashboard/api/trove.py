@@ -406,6 +406,33 @@ def datastore_version_list(request, datastore):
     return troveclient(request).datastore_versions.list(datastore)
 
 
+def mgmt_datastore_version_list(request):
+    """Every version, the disabled ones too; for an administrator."""
+    return troveclient(request).mgmt_ds_versions.list()
+
+
+def mgmt_datastore_version_create(request, name, datastore, manager,
+                                  image=None, image_tags=None, version=None,
+                                  active=True, default=False):
+    return troveclient(request).mgmt_ds_versions.create(
+        name, datastore, manager, image, image_tags=image_tags or [],
+        version=version, active='true' if active else 'false',
+        default='true' if default else 'false')
+
+
+def mgmt_datastore_version_update(request, version_id, active=None,
+                                  default=None):
+    def _json(value):
+        return None if value is None else ('true' if value else 'false')
+
+    return troveclient(request).mgmt_ds_versions.edit(
+        version_id, active=_json(active), default=_json(default))
+
+
+def mgmt_datastore_version_delete(request, version_id):
+    return troveclient(request).mgmt_ds_versions.delete(version_id)
+
+
 def log_list(request, instance_id):
     return troveclient(request).instances.log_list(instance_id)
 

@@ -38,5 +38,5 @@ class TestCase(TroveTestsMixin, helpers.TestCase):
     pass
 
 
-class BaseAdminViewTests(TroveTestsMixin, helpers.TestCase):
+class BaseAdminViewTests(TroveTestsMixin, helpers.BaseAdminViewTests):
     pass

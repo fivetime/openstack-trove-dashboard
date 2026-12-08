@@ -1,0 +1,16 @@
+{% extends "horizon/common/_modal_form.html" %}
+{% load i18n %}
+
+{% block modal-body-right %}
+  <h3>{% trans "Description:" %}</h3>
+  <p>{% blocktrans trimmed %}
+    The version number is the tag of the database image: an instance of
+    version 11.8 runs the image tagged 11.8 of its database. Make sure
+    the registry has that tag before you enable the version, and a backup
+    image for it if the database is backed up by one.
+  {% endblocktrans %}</p>
+  <p>{% blocktrans trimmed %}
+    The version gets the configuration group parameters of its database.
+    A version that does not start can be disabled or deleted here.
+  {% endblocktrans %}</p>
+{% endblock %}

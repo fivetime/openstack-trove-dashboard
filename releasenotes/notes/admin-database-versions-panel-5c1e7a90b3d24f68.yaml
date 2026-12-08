@@ -1,0 +1,11 @@
+---
+features:
+  - |
+    A "Database Versions" panel for administrators (Admin, System) lists the
+    datastore versions of the database service and adds, enables, disables,
+    deletes them and makes one the default of its datastore. With
+    ``TROVE_DATASTORE_VERSION_GUESTS``, a list of kinds of guest (``label``,
+    ``suffix``, ``image_tags``), a version is added for each kind chosen,
+    named by the version number and the suffix. Versions listed in
+    ``TROVE_MANAGED_DATASTORE_VERSIONS`` (names by datastore) are kept by the
+    deployment and can only be looked at.
