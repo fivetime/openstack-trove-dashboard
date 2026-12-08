@@ -2950,3 +2950,186 @@ msgstr "写入者切换次数"
 #, python-format
 msgid "the last since %(since)s"
 msgstr "最近一次在 %(since)s"
+
+#: trove_dashboard/content/database_versions
+msgid "Database Versions"
+msgstr "数据库版本"
+
+#: trove_dashboard/content/database_versions
+msgid "Add Version"
+msgstr "添加版本"
+
+#: trove_dashboard/content/database_versions
+msgid "A version in use by an instance, a backup or a configuration group cannot be deleted; disable it instead."
+msgstr "被实例、备份或配置组使用的版本不能删除，请改为停用。"
+
+#: trove_dashboard/content/database_versions
+#, python-format
+msgid "tagged %s"
+msgstr "标签 %s"
+
+#: trove_dashboard/content/database_versions
+msgid "Deployment"
+msgstr "部署"
+
+#: trove_dashboard/content/database_versions
+msgid "This page"
+msgstr "本页面"
+
+#: trove_dashboard/content/database_versions
+msgid "Version"
+msgstr "版本"
+
+#: trove_dashboard/content/database_versions
+msgid "Database Image Tag"
+msgstr "数据库镜像标签"
+
+#: trove_dashboard/content/database_versions
+msgid "The version number: the tag of the database image an instance of this version runs."
+msgstr "版本号：这个版本的实例所运行的数据库镜像的标签。"
+
+#: trove_dashboard/content/database_versions
+msgid "Guest Image"
+msgstr "客户机镜像"
+
+#: trove_dashboard/content/database_versions
+msgid "Enabled"
+msgstr "启用"
+
+#: trove_dashboard/content/database_versions
+msgid "Default"
+msgstr "默认"
+
+#: trove_dashboard/content/database_versions
+msgid "Yes"
+msgstr "是"
+
+#: trove_dashboard/content/database_versions
+msgid "No"
+msgstr "否"
+
+#: trove_dashboard/content/database_versions
+msgid "Managed By"
+msgstr "管理方"
+
+#: trove_dashboard/content/database_versions
+msgid "The database the version is of."
+msgstr "这个版本所属的数据库。"
+
+#: trove_dashboard/content/database_versions
+msgid "Version Number"
+msgstr "版本号"
+
+#: trove_dashboard/content/database_versions
+msgid "The tag of the database image an instance of this version runs, for example 11.8."
+msgstr "这个版本的实例所运行的数据库镜像的标签，例如 11.8。"
+
+#: trove_dashboard/content/database_versions
+msgid "Guests"
+msgstr "客户机类型"
+
+#: trove_dashboard/content/database_versions
+msgid "The kinds of guest to offer the version on; one version is added for each."
+msgstr "在哪些类型的客户机上提供这个版本；每种类型添加一个版本。"
+
+#: trove_dashboard/content/database_versions
+msgid "The name users see. The version number when left empty."
+msgstr "用户看到的名称。留空则使用版本号。"
+
+#: trove_dashboard/content/database_versions
+msgid "Guest Image Tags"
+msgstr "客户机镜像标签"
+
+#: trove_dashboard/content/database_versions
+msgid "Tags of the guest image in the image service, separated by commas. The newest image that has all of them is used."
+msgstr "镜像服务中客户机镜像的标签，用逗号分隔。使用同时带有全部标签的最新镜像。"
+
+#: trove_dashboard/content/database_versions
+msgid "Users can launch instances of an enabled version."
+msgstr "启用的版本可供用户创建实例。"
+
+#: trove_dashboard/content/database_versions
+msgid "Select a datastore"
+msgstr "选择数据存储"
+
+#: trove_dashboard/content/database_versions
+msgid "No datastore available"
+msgstr "没有可用的数据存储"
+
+#: trove_dashboard/content/database_versions
+msgid "Choose at least one kind of guest."
+msgstr "至少选择一种客户机类型。"
+
+#: trove_dashboard/content/database_versions
+msgid "Give the tags of the guest image."
+msgstr "请填写客户机镜像的标签。"
+
+#: trove_dashboard/content/database_versions
+#, python-format
+msgid "Added %(datastore)s %(versions)s."
+msgstr "已添加 %(datastore)s %(versions)s。"
+
+#: trove_dashboard/content/database_versions
+#, python-format
+msgid "Added %(datastore)s %(versions)s only."
+msgstr "只添加了 %(datastore)s %(versions)s。"
+
+#: trove_dashboard/content/database_versions
+msgid "Unable to add the version."
+msgstr "无法添加版本。"
+
+#: trove_dashboard/content/database_versions
+msgid "The versions of each database users can launch. An instance runs the database image of its version number, pulled by the guest when the instance is created, so a new release of a database is offered by adding its version here once its image is in the registry."
+msgstr "用户可以创建的各数据库版本。实例运行与其版本号同名标签的数据库镜像，由客户机在创建实例时拉取；因此数据库发布新版本后，只要镜像仓库里有了对应镜像，在这里添加版本即可提供。"
+
+#: trove_dashboard/content/database_versions
+msgid "Versions managed by the deployment are written back by it on every upgrade of the database service; change them in the deployment."
+msgstr "由部署管理的版本，在每次升级数据库服务时都会被部署写回；要修改请在部署配置中修改。"
+
+#: trove_dashboard/content/database_versions
+msgid "The version number is the tag of the database image: an instance of version 11.8 runs the image tagged 11.8 of its database. Make sure the registry has that tag before you enable the version, and a backup image for it if the database is backed up by one."
+msgstr "版本号就是数据库镜像的标签：11.8 版本的实例运行该数据库标签为 11.8 的镜像。启用版本之前，请确认镜像仓库里有这个标签；如果这种数据库用备份镜像做备份，还要有对应的备份镜像。"
+
+#: trove_dashboard/content/database_versions
+msgid "The version gets the configuration group parameters of its database. A version that does not start can be disabled or deleted here."
+msgstr "新版本会带上其数据库的配置组参数。无法启动的版本可以在这里停用或删除。"
+
+#: trove_dashboard/content/database_versions/tables.py
+msgid "Enable Version"
+msgid_plural "Enable Versions"
+msgstr[0] "启用版本"
+
+#: trove_dashboard/content/database_versions/tables.py
+msgid "Disable Version"
+msgid_plural "Disable Versions"
+msgstr[0] "停用版本"
+
+#: trove_dashboard/content/database_versions/tables.py
+msgid "Enabled Version"
+msgid_plural "Enabled Versions"
+msgstr[0] "已启用版本"
+
+#: trove_dashboard/content/database_versions/tables.py
+msgid "Disabled Version"
+msgid_plural "Disabled Versions"
+msgstr[0] "已停用版本"
+
+#: trove_dashboard/content/database_versions/tables.py
+msgid "Make Default"
+msgid_plural "Make Default"
+msgstr[0] "设为默认"
+
+#: trove_dashboard/content/database_versions/tables.py
+msgid "Made Version the Default"
+msgid_plural "Made Versions the Default"
+msgstr[0] "已设为默认版本"
+
+#: trove_dashboard/content/database_versions/tables.py
+msgid "Delete Version"
+msgid_plural "Delete Versions"
+msgstr[0] "删除版本"
+
+#: trove_dashboard/content/database_versions/tables.py
+msgid "Deleted Version"
+msgid_plural "Deleted Versions"
+msgstr[0] "已删除版本"
