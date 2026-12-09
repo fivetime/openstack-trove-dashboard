@@ -707,3 +707,41 @@ class ResetPasswordForm(forms.SelfHandlingForm):
             exceptions.handle(request, _('Unable to reset password.'),
                               redirect=redirect)
         return True
+
+
+class ClusterBackupForm(forms.SelfHandlingForm):
+    """A backup of the cluster: Trove takes it on the member it chooses
+    (a replica where there is one to take it on).
+    """
+    cluster_id = forms.CharField(widget=forms.HiddenInput())
+    name = forms.CharField(max_length=80, label=_("Name"),
+                           help_text=_("Name of the backup."))
+    description = forms.CharField(max_length=512, label=_("Description"),
+                                  required=False,
+                                  help_text=_("Optional Backup Description"))
+    incremental = forms.BooleanField(
+        label=_("Incremental"), required=False,
+        help_text=_("Continue the last backup of the cluster instead of "
+                    "taking a full one."))
+
+    def __init__(self, request, *args, **kwargs):
+        super(ClusterBackupForm, self).__init__(request, *args, **kwargs)
+        datastore = (kwargs.get('initial') or {}).get('datastore')
+        if not db_capability.supports_incremental_backup(datastore):
+            # Trove refuses an incremental backup of the others.
+            del self.fields['incremental']
+
+    def handle(self, request, data):
+        try:
+            trove_api.trove.cluster_backup_create(
+                request, data['name'], data['cluster_id'],
+                description=data.get('description') or None,
+                incremental=bool(data.get('incremental')))
+            messages.success(request, _('Scheduled backup "%(name)s".')
+                             % {'name': data['name']})
+        except Exception:
+            redirect = reverse("horizon:project:database_clusters:index")
+            exceptions.handle(request,
+                              _('Unable to back up the cluster.'),
+                              redirect=redirect)
+        return True

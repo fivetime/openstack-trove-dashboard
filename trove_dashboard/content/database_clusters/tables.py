@@ -119,6 +119,24 @@ class ResetPassword(tables.LinkAction):
         return urls.reverse(self.url, args=[cluster_id])
 
 
+class ClusterBackup(tables.LinkAction):
+    name = "create_backup"
+    verbose_name = _("Create Backup")
+    url = "horizon:project:database_clusters:create_backup"
+    classes = ("ajax-modal",)
+    icon = "camera"
+    policy_rules = (("database", "backup:create"), )
+
+    def allowed(self, request, cluster=None):
+        return bool(
+            cluster and cluster.task["name"] == 'NONE' and
+            db_capability.supports_cluster_backup(cluster.datastore['type']))
+
+    def get_link_url(self, datum):
+        cluster_id = self.table.get_object_id(datum)
+        return urls.reverse(self.url, args=[cluster_id])
+
+
 class UpdateRow(tables.Row):
     ajax = True
 
@@ -206,8 +224,8 @@ class ClustersTable(tables.DataTable):
         status_columns = ["task"]
         row_class = UpdateRow
         table_actions = (LaunchLink, DeleteCluster)
-        row_actions = (ClusterGrow, ClusterShrink, ResetPassword,
-                       DeleteCluster)
+        row_actions = (ClusterGrow, ClusterShrink, ClusterBackup,
+                       ResetPassword, DeleteCluster)
 
 
 def get_instance_size(instance):

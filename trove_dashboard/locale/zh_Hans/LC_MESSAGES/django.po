@@ -3133,3 +3133,31 @@ msgstr[0] "删除版本"
 msgid "Deleted Version"
 msgid_plural "Deleted Versions"
 msgstr[0] "已删除版本"
+
+#: trove_dashboard/content/database_clusters/views.py
+#: trove_dashboard/content/database_clusters/templates/database_clusters/_create_backup.html
+msgid "Back Up Cluster"
+msgstr "备份集群"
+
+#: trove_dashboard/content/database_clusters/forms.py
+msgid ""
+"Continue the last backup of the cluster instead of taking a full one."
+msgstr "在集群上一次备份的基础上做增量备份，而不是全量备份。"
+
+#: trove_dashboard/content/database_clusters/forms.py
+msgid "Unable to back up the cluster."
+msgstr "无法备份集群。"
+
+#: trove_dashboard/content/database_clusters/templates/database_clusters/_create_backup.html
+#, python-format
+msgid ""
+"A backup of cluster <strong>%(cluster_name)s</strong>. Trove takes it on the "
+"member it chooses."
+msgstr ""
+"备份集群 <strong>%(cluster_name)s</strong>。由 Trove 选择在哪个成员上取备份。"
+
+#: trove_dashboard/content/database_clusters/templates/database_clusters/_create_backup.html
+msgid ""
+"The backup is listed with the backups of instances, and is restored into a "
+"single instance."
+msgstr "备份与实例的备份列在一起，恢复时恢复成单个实例。"

@@ -51,6 +51,10 @@ _redis_cluster_datastores = (KEYDB, REDIS, VALKEY)
 # refuses an incremental backup of any other datastore.
 _incremental_backup_datastores = (MYSQL, MARIADB, PERCONA, PERCONA_CLUSTER,
                                   POSTGRESQL)
+# The clusters Trove can back up: those of the other datastores are
+# refused. (Of the Redis family, the sentinel topology alone.)
+_cluster_backup_datastores = (KEYDB, MARIADB, MYSQL, PERCONA,
+                              PERCONA_CLUSTER, POSTGRESQL, REDIS, VALKEY)
 _cluster_grow_shrink_capable_datastores = (CASSANDRA, KEYDB, MARIADB,
                                            MONGODB, MYSQL, PERCONA,
                                            PERCONA_CLUSTER, POSTGRESQL,
@@ -96,6 +100,10 @@ def is_mysql_compatible(datastore):
 
 def supports_incremental_backup(datastore):
     return _is_datastore_in_list(datastore, _incremental_backup_datastores)
+
+
+def supports_cluster_backup(datastore):
+    return _is_datastore_in_list(datastore, _cluster_backup_datastores)
 
 
 def is_cluster_capable_datastore(datastore):

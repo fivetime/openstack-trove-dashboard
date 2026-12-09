@@ -38,6 +38,7 @@ INDEX_URL = reverse('horizon:project:database_clusters:index')
 LAUNCH_URL = reverse('horizon:project:database_clusters:launch')
 DETAILS_URL = reverse('horizon:project:database_clusters:detail', args=['id'])
 RESET_PASSWORD_VIEWNAME = 'horizon:project:database_clusters:reset_password'
+CREATE_BACKUP_VIEWNAME = 'horizon:project:database_clusters:create_backup'
 
 
 class ClustersTests(test.TestCase):
@@ -1251,3 +1252,82 @@ class ClusterGrowGroupTests(test.TestCase):
         self.assertEqual('/grow', res.url)
         cluster_grow.assert_not_called()
         messages.error.assert_called_once()
+
+
+class ClusterBackupTests(test.TestCase):
+    """A backup of a cluster, from the clusters table."""
+
+    def _cluster(self, datastore):
+        cluster = self.trove_clusters.first()
+        cluster.datastore = {'type': datastore, 'version': '1'}
+        cluster.task = {'name': 'NONE'}
+        return cluster
+
+    def test_the_action_is_for_the_clusters_trove_backs_up(self):
+        action = tables.ClusterBackup()
+        for datastore, allowed in (('postgresql', True), ('mysql', True),
+                                   ('mariadb', True), ('pxc', True),
+                                   ('redis', True), ('valkey', True),
+                                   ('mongodb', False), ('vertica', False),
+                                   ('cassandra', False)):
+            self.assertEqual(
+                allowed, action.allowed(None, self._cluster(datastore)),
+                datastore)
+        busy = self._cluster('postgresql')
+        busy.task = {'name': 'BUILDING'}
+        self.assertFalse(action.allowed(None, busy))
+
+    @test.create_mocks({trove_api.trove: ('cluster_get',)})
+    def test_the_form_offers_incremental_where_trove_takes_one(self):
+        for datastore, offered in (('postgresql', True), ('redis', False)):
+            cluster = self._cluster(datastore)
+            self.mock_cluster_get.return_value = cluster
+            res = self.client.get(
+                reverse(CREATE_BACKUP_VIEWNAME, args=[cluster.id]))
+            self.assertTemplateUsed(
+                res, 'project/database_clusters/create_backup.html')
+            self.assertEqual(offered,
+                             'incremental' in res.context['form'].fields)
+
+    @test.create_mocks({trove_api.trove: ('cluster_get',
+                                          'cluster_backup_create')})
+    def test_a_backup_of_the_cluster_is_asked_for(self):
+        cluster = self._cluster('postgresql')
+        self.mock_cluster_get.return_value = cluster
+        res = self.client.post(
+            reverse(CREATE_BACKUP_VIEWNAME, args=[cluster.id]),
+            {'cluster_id': cluster.id, 'name': 'nightly',
+             'description': '', 'incremental': 'on'})
+        self.assertNoFormErrors(res)
+        self.assertRedirectsNoFollow(
+            res, reverse('horizon:project:database_backups:index'))
+        self.mock_cluster_backup_create.assert_called_once_with(
+            test.IsHttpRequest(), 'nightly', cluster.id,
+            description=None, incremental=True)
+
+    @test.create_mocks({trove_api.trove: ('cluster_get',
+                                          'cluster_backup_create')})
+    def test_a_refusal_is_told(self):
+        cluster = self._cluster('redis')
+        self.mock_cluster_get.return_value = cluster
+        self.mock_cluster_backup_create.side_effect = self.exceptions.trove
+        res = self.client.post(
+            reverse(CREATE_BACKUP_VIEWNAME, args=[cluster.id]),
+            {'cluster_id': cluster.id, 'name': 'nightly'})
+        self.assertRedirectsNoFollow(res, INDEX_URL)
+        self.mock_cluster_backup_create.assert_called_once_with(
+            test.IsHttpRequest(), 'nightly', cluster.id,
+            description=None, incremental=False)
+
+    def test_the_request_names_the_cluster(self):
+        with mock.patch.object(trove_api.trove, 'troveclient') as client:
+            trove_api.trove.cluster_backup_create(
+                None, 'nightly', 'c1', description='d', incremental=True)
+            trove_api.trove.cluster_backup_create(None, 'full', 'c1')
+        self.assertEqual(
+            [mock.call('/backups', {'backup': {
+                'name': 'nightly', 'cluster': 'c1', 'description': 'd',
+                'incremental': 1}}, 'backup'),
+             mock.call('/backups', {'backup': {
+                 'name': 'full', 'cluster': 'c1'}}, 'backup')],
+            client.return_value.backups._create.call_args_list)

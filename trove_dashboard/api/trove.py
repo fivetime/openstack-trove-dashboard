@@ -284,6 +284,21 @@ def backup_create(request, name, instance_id, description=None,
                                                swift_container=swift_container)
 
 
+def cluster_backup_create(request, name, cluster_id, description=None,
+                          incremental=False):
+    """A backup of a cluster: Trove takes it on the member it chooses;
+    an incremental one continues the cluster's last backup.
+    """
+    # The request itself: a python-troveclient without the cluster
+    # argument of backups.create sends it all the same.
+    body = {"backup": {"name": name, "cluster": cluster_id}}
+    if description:
+        body["backup"]["description"] = description
+    if incremental:
+        body["backup"]["incremental"] = 1
+    return troveclient(request).backups._create("/backups", body, "backup")
+
+
 def backup_strategy_create(request, instance_id=None, swift_container=None):
     return troveclient(request).backup_strategies.create(
         instance_id=instance_id, swift_container=swift_container)

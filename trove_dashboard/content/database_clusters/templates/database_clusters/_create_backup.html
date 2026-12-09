@@ -1,0 +1,25 @@
+{% extends "horizon/common/_modal_form.html" %}
+{% load i18n %}
+
+{% block form_id %}cluster_backup_form{% endblock %}
+{% block form_action %}{% url "horizon:project:database_clusters:create_backup" cluster_id %}{% endblock %}
+
+{% block modal_id %}cluster_backup_modal{% endblock %}
+{% block modal-header %}{% trans "Back Up Cluster" %}{% endblock %}
+
+{% block modal-body %}
+<div class="left">
+  <fieldset>
+  {% include "horizon/common/_form_fields.html" %}
+  </fieldset>
+</div>
+<div class="right">
+  <p>{% blocktrans trimmed %}A backup of cluster <strong>{{ cluster_name }}</strong>. Trove takes it on the member it chooses.{% endblocktrans %}</p>
+  <p>{% blocktrans trimmed %}The backup is listed with the backups of instances, and is restored into a single instance.{% endblocktrans %}</p>
+</div>
+{% endblock %}
+
+{% block modal-footer %}
+  <input class="btn btn-primary pull-right" type="submit" value="{% trans "Create Backup" %}" />
+  <a href="{% url "horizon:project:database_clusters:index" %}" class="btn btn-default secondary cancel close">{% trans "Cancel" %}</a>
+{% endblock %}

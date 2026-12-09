@@ -268,3 +268,30 @@ class ResetPasswordView(horizon_forms.ModalFormView):
 
     def get_initial(self):
         return {'cluster_id': self.kwargs['cluster_id']}
+
+
+class ClusterBackupView(horizon_forms.ModalFormView):
+    form_class = forms.ClusterBackupForm
+    template_name = 'project/database_clusters/create_backup.html'
+    success_url = reverse_lazy('horizon:project:database_backups:index')
+    page_title = _("Back Up Cluster")
+
+    @memoized.memoized_method
+    def get_object(self, *args, **kwargs):
+        cluster_id = self.kwargs['cluster_id']
+        try:
+            return api.trove.cluster_get(self.request, cluster_id)
+        except Exception:
+            msg = _('Unable to retrieve cluster details.')
+            redirect = reverse('horizon:project:database_clusters:index')
+            exceptions.handle(self.request, msg, redirect=redirect)
+
+    def get_context_data(self, **kwargs):
+        context = super(ClusterBackupView, self).get_context_data(**kwargs)
+        context['cluster_id'] = self.kwargs['cluster_id']
+        context['cluster_name'] = self.get_object().name
+        return context
+
+    def get_initial(self):
+        return {'cluster_id': self.kwargs['cluster_id'],
+                'datastore': self.get_object().datastore['type']}

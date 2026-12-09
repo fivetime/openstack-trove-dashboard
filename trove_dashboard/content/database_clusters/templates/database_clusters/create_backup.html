@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Back Up Cluster" %}{% endblock %}
+
+{% block main %}
+  {% include "project/database_clusters/_create_backup.html" %}
+{% endblock %}

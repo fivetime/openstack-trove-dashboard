@@ -1,0 +1,8 @@
+---
+features:
+  - |
+    The clusters table has a "Create Backup" action for the clusters Trove
+    can back up (PostgreSQL, MySQL Group Replication, Galera, and the
+    sentinel topology of Redis, Valkey and KeyDB), incremental where the
+    datastore has incremental backups. The backup is listed with the
+    backups of instances.
