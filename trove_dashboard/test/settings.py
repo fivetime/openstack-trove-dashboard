@@ -15,6 +15,7 @@ from horizon.test.settings import *  # noqa
 from openstack_dashboard.test.settings import *  # noqa
 
 INSTALLED_APPS = list(INSTALLED_APPS)
+INSTALLED_APPS.append('trove_dashboard')
 INSTALLED_APPS.append('trove_dashboard.content.database_backups')
 INSTALLED_APPS.append('trove_dashboard.content.database_clusters')
 INSTALLED_APPS.append('trove_dashboard.content.database_configurations')

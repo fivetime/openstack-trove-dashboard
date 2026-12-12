@@ -781,6 +781,73 @@ class ClustersTests(test.TestCase):
     @test.create_mocks({trove_api.trove: ('cluster_get',
                                           'instance_get',
                                           'flavor_get',)})
+    def test_details_with_typed_addresses(self):
+        # Trove gives the addresses of a cluster and of its members with
+        # their types.
+        ips = [{'type': 'private', 'address': '10.0.0.7'},
+               {'type': 'private', 'address': '2001:db8::7'}]
+        member = dict(trove_data.CLUSTER_DATA_ONE['instances'][0], ip=ips)
+        cluster = clusters.Cluster(clusters.Clusters(None), dict(
+            trove_data.CLUSTER_DATA_ONE, ip=ips, instances=[member],
+            datastore={'type': 'mysql', 'version': '8.4'},
+            endpoint={'address': '2001:db8::50', 'port': 3306}))
+        self.mock_cluster_get.return_value = cluster
+        self.mock_instance_get.return_value = self.databases.first()
+        self.mock_flavor_get.return_value = self.flavors.first()
+
+        res = self.client.get(
+            reverse('horizon:project:database_clusters:detail',
+                    args=[cluster.id]))
+        # Of the cluster, and of its member in the instances table.
+        self.assertContains(res, '10.0.0.7, 2001:db8::7', count=2)
+        self.assertContains(res, '[2001:db8::50]:3306')
+        self.assertNotContains(res, 'private')
+
+    @test.create_mocks({trove_api.trove: ('cluster_get',
+                                          'instance_get',
+                                          'flavor_get',)})
+    def test_details_of_a_frozen_cluster(self):
+        cluster = clusters.Cluster(clusters.Clusters(None), dict(
+            trove_data.CLUSTER_DATA_ONE, frozen=True,
+            frozen_at='2026-12-09T14:00:00',
+            frozen_reason='subscription ended'))
+        self.mock_cluster_get.return_value = cluster
+        self.mock_instance_get.return_value = self.databases.first()
+        self.mock_flavor_get.return_value = self.flavors.first()
+
+        res = self.client.get(
+            reverse('horizon:project:database_clusters:detail',
+                    args=[cluster.id]))
+        self.assertContains(res, 'subscription ended')
+
+    @test.create_mocks({trove_api.trove: ('cluster_list', 'flavor_list')})
+    def test_a_frozen_cluster_can_only_be_deleted(self):
+        self.mock_flavor_list.return_value = self.flavors.list()
+        for frozen, task, shown, actions in (
+                (False, 'NONE', 'None', ['cluster_grow', 'cluster_shrink',
+                                         'create_backup', 'delete']),
+                (True, 'NONE', 'Frozen', ['delete']),
+                (True, 'DELETING', 'Deleting', ['delete'])):
+            with self.subTest(frozen=frozen, task=task):
+                cluster = clusters.Cluster(clusters.Clusters(None), dict(
+                    trove_data.CLUSTER_DATA_ONE, frozen=frozen,
+                    datastore={'type': 'mysql', 'version': '8.4'},
+                    task={'name': task}))
+                self.mock_cluster_list.return_value = common.Paginated(
+                    [cluster])
+                table = self.client.get(INDEX_URL).context['table']
+                row, = table.get_rows()
+                self.assertEqual(shown, str(row.cells['task'].value))
+                self.assertEqual(
+                    actions,
+                    [a.name for a in table.get_row_actions(row.datum)])
+                # The page asks again for a row in "warning".
+                self.assertEqual(task != 'NONE',
+                                 row.status_class == 'warning')
+
+    @test.create_mocks({trove_api.trove: ('cluster_get',
+                                          'instance_get',
+                                          'flavor_get',)})
     def test_details_with_endpoint(self):
         # A MySQL cluster with a load balancer: the endpoint comes first,
         # the members after it.

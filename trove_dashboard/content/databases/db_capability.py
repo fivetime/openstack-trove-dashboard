@@ -55,6 +55,10 @@ _incremental_backup_datastores = (MYSQL, MARIADB, PERCONA, PERCONA_CLUSTER,
 # refused. (Of the Redis family, the sentinel topology alone.)
 _cluster_backup_datastores = (KEYDB, MARIADB, MYSQL, PERCONA,
                               PERCONA_CLUSTER, POSTGRESQL, REDIS, VALKEY)
+# What Trove upgrades in place: these inside a major version, to an older
+# release of it too, and the others up to any newer version, not back.
+_same_major_upgrade_datastores = (MYSQL, PERCONA, PERCONA_CLUSTER, POSTGRESQL)
+_upward_upgrade_datastores = (KEYDB, MARIADB, REDIS, VALKEY)
 _cluster_grow_shrink_capable_datastores = (CASSANDRA, KEYDB, MARIADB,
                                            MONGODB, MYSQL, PERCONA,
                                            PERCONA_CLUSTER, POSTGRESQL,
@@ -104,6 +108,16 @@ def supports_incremental_backup(datastore):
 
 def supports_cluster_backup(datastore):
     return _is_datastore_in_list(datastore, _cluster_backup_datastores)
+
+
+def can_upgrade(datastore):
+    return _is_datastore_in_list(
+        datastore,
+        _same_major_upgrade_datastores + _upward_upgrade_datastores)
+
+
+def upgrades_across_majors(datastore):
+    return _is_datastore_in_list(datastore, _upward_upgrade_datastores)
 
 
 def is_cluster_capable_datastore(datastore):

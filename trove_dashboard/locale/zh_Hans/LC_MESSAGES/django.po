@@ -3161,3 +3161,18 @@ msgid ""
 "The backup is listed with the backups of instances, and is restored into a "
 "single instance."
 msgstr "备份与实例的备份列在一起，恢复时恢复成单个实例。"
+
+#: trove_dashboard/content/databases/tables.py
+msgctxt "Current status of a Database Instance"
+msgid "Frozen"
+msgstr "已冻结"
+
+#: trove_dashboard/content/databases/templates/databases/_detail_overview.html
+msgid ""
+"An administrator froze this database: it cannot be reached or changed until "
+"it is unfrozen. It can be deleted."
+msgstr "管理员已冻结此数据库：解冻前无法连接，也不能修改，但可以删除。"
+
+#: trove_dashboard/content/databases/upgrade/forms.py
+msgid "No version to upgrade to"
+msgstr "没有可升级的版本"

@@ -23,6 +23,7 @@ from horizon import tabs
 from trove_dashboard import api
 from trove_dashboard.content.database_clusters import tables
 from trove_dashboard.content.databases import db_capability
+from trove_dashboard.utils import addresses
 
 
 class OverviewTab(tabs.Tab):
@@ -74,7 +75,7 @@ class InstancesTab(tabs.TableTab):
                 if "type" in instance:
                     instance_info.type = instance["type"]
                 if "ip" in instance:
-                    instance_info.ip = instance["ip"]
+                    instance_info.ip = addresses.plain(instance["ip"])
                 if "hostname" in instance:
                     instance_info.hostname = instance["hostname"]
                 if "role" in instance:

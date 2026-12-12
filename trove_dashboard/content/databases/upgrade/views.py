@@ -23,6 +23,7 @@ from horizon.utils import memoized
 
 from trove_dashboard import api
 from trove_dashboard.content.databases.upgrade import forms
+from trove_dashboard.content.databases.upgrade import versions
 
 
 class UpgradeInstanceView(horizon_forms.ModalFormView):
@@ -74,6 +75,9 @@ class UpgradeInstanceView(horizon_forms.ModalFormView):
             initial.update({'instance_id': self.kwargs['instance_id'],
                             'instance_name': obj.name,
                             'old_version_name': obj.datastore['version'],
-                            'datastore_versions': self.get_datastore_versions(
-                                obj.datastore['type'])})
+                            'datastore_versions': versions.targets(
+                                obj.datastore['type'],
+                                obj.datastore['version'],
+                                self.get_datastore_versions(
+                                    obj.datastore['type']) or [])})
         return initial

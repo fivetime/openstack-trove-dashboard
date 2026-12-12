@@ -1,0 +1,25 @@
+---
+features:
+  - |
+    An instance or a cluster an administrator froze is shown as frozen, with
+    the time and the reason, and of the actions of its row only the deletion
+    is offered, the one Trove takes. Its row is no longer asked for again and
+    again.
+  - |
+    The form to upgrade an instance lists only the versions Trove can upgrade
+    it to: inside the major version for MySQL, Percona, Percona XtraDB Cluster
+    and PostgreSQL, up for MariaDB, Redis, Valkey and KeyDB, and, with
+    ``TROVE_DATASTORE_VERSION_GUESTS`` set, for the same kind of guest. The
+    action is not offered for a datastore Trove has no upgrade of, for a
+    member of a cluster, and for an instance that replicates or is replicated.
+fixes:
+  - |
+    Every address of an instance is shown in the list of instances; of those
+    of one type only the last was, which hid the IPv4 address of an instance
+    on a network with both address families.
+  - |
+    The connection examples of an instance are given for each of its
+    addresses, an IPv6 address in brackets in a URL.
+  - |
+    The addresses of a cluster and of its members are shown as addresses, not
+    as the dictionaries Trove gives.

@@ -1,4 +1,5 @@
 {% load i18n sizeformat %}
+{% load trove_addresses %}
 
 <div class="detail">
     <dl class="dl-horizontal">
@@ -21,6 +22,20 @@
             <dd>{{ cluster.locality }}</dd>
         {% endif %}
     </dl>
+
+    {% if cluster.frozen %}
+      <h4>{% trans "Frozen" context "Current status of a Database Instance" %}</h4>
+      <hr class="header_rule">
+      <dl class="dl-horizontal">
+        <dt>{% trans "Since" %}</dt>
+        <dd>{{ cluster.frozen_at|parse_isotime }}</dd>
+        {% if cluster.frozen_reason %}
+          <dt>{% trans "Reason" %}</dt>
+          <dd>{{ cluster.frozen_reason }}</dd>
+        {% endif %}
+      </dl>
+      <p>{% trans "An administrator froze this database: it cannot be reached or changed until it is unfrozen. It can be deleted." %}</p>
+    {% endif %}
 
     {% if cluster.health %}
     {# What Trove's task manager last recorded of the cluster. #}
@@ -60,11 +75,11 @@
     <dl class="dl-horizontal">
         {% if cluster.endpoint %}
             <dt>{% trans "Endpoint" %}</dt>
-            <dd>{{ cluster.endpoint.address }}:{{ cluster.endpoint.port }}</dd>
+            <dd>{{ cluster.endpoint.address|url_host }}:{{ cluster.endpoint.port }}</dd>
         {% endif %}
         {% if cluster.read_endpoint %}
             <dt>{% trans "Read Endpoint" %}</dt>
-            <dd>{{ cluster.read_endpoint.address }}:{{ cluster.read_endpoint.port }}</dd>
+            <dd>{{ cluster.read_endpoint.address|url_host }}:{{ cluster.read_endpoint.port }}</dd>
         {% endif %}
         {% block endpoint_examples %}{% endblock %}
         <dt>{% trans "Members" %}</dt>

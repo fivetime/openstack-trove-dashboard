@@ -18,6 +18,7 @@ from django.utils.translation import gettext_lazy as _
 from horizon import tables
 
 from trove_dashboard.content import databases
+from trove_dashboard.content.databases import db_capability
 
 
 class UpgradeInstanceAction(tables.LinkAction):
@@ -28,10 +29,14 @@ class UpgradeInstanceAction(tables.LinkAction):
     policy_rules = (("database", "instance:update"),)
 
     def allowed(self, request, instance):
-        if instance.status not in databases.tables.ACTIVE_STATES:
-            return False
-
-        return True
+        # Trove refuses the others: a datastore it has no upgrade of, a
+        # member of a cluster (the cluster is upgraded), and a primary or
+        # a replica, which would be at two versions.
+        return (instance.status in databases.tables.ACTIVE_STATES and
+                db_capability.can_upgrade(instance.datastore['type']) and
+                not getattr(instance, 'cluster_id', None) and
+                not getattr(instance, 'replica_of', None) and
+                not getattr(instance, 'replicas', None))
 
     def get_link_url(self, datum):
         instance_id = self.table.get_object_id(datum)

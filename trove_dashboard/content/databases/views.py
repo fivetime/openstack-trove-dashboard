@@ -343,7 +343,7 @@ class DetailView(horizon_tabs.TabbedTableView):
             LOG.info("Obtaining instance for detailed view ")
             instance_id = self.kwargs['instance_id']
             instance = api.trove.instance_get(self.request, instance_id)
-            instance.host = tables.get_host(instance)
+            instance.hosts = tables.get_hosts(instance)
         except Exception:
             msg = _('Unable to retrieve details '
                     'for database instance: %s') % instance_id

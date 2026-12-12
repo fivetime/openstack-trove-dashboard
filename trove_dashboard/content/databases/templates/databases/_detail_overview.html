@@ -30,6 +30,20 @@
     {% endif %}
   </dl>
 
+  {% if instance.frozen %}
+    <h4>{% trans "Frozen" context "Current status of a Database Instance" %}</h4>
+    <hr class="header_rule">
+    <dl class="dl-horizontal">
+      <dt>{% trans "Since" %}</dt>
+      <dd>{{ instance.frozen_at|parse_isotime }}</dd>
+      {% if instance.frozen_reason %}
+        <dt>{% trans "Reason" %}</dt>
+        <dd>{{ instance.frozen_reason }}</dd>
+      {% endif %}
+    </dl>
+    <p>{% trans "An administrator froze this database: it cannot be reached or changed until it is unfrozen. It can be deleted." %}</p>
+  {% endif %}
+
   {% if instance.fault %}
     <h4>{% trans "Fault" %}</h4>
     <hr class="header_rule">

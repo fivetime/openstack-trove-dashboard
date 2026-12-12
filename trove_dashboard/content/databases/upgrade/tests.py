@@ -59,7 +59,8 @@ class UpgradeTests(test.TestCase):
     ):
 
         database = self.databases.first()
-        datastore_version = self.datastore_versions.first()
+        # 5.6, the instance being at 5.5.
+        datastore_version = self.datastore_versions.list()[-1]
 
         mock_instance_get.return_value = database
         mock_versions.return_value = self.datastore_versions.list()

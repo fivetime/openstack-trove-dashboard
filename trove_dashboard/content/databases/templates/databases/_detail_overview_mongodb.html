@@ -1,5 +1,6 @@
 {% extends "project/databases/_detail_overview.html" %}
 {% load i18n sizeformat %}
+{% load trove_addresses %}
 
 {% block connection_info %}
     <h4>{% trans "Connection Information" %}</h4>
@@ -8,23 +9,22 @@
     {% if instance.cluster_id %}
         <a href="/project/clusters/{{instance.cluster_id}}">Link</a> to Cluster Details for Connection Information
     {% else %}
-        <dl>
-        {% with instance.host as host %}
-            <dt>{% trans "Host" %}</dt>
-            <dd>
-            {% if not host %}
-                {% trans "Not Assigned" %}
-            </dd>
-            {% else %}
-                {{ host }}
-            </dd>
-            <dt>{% trans "Database Port" %}</dt>
-            <dd>27017</dd>
-            <dt>{% trans "Connection Examples" %}</dt>
-            <dd>mongo --host {{ host }}</dd>
-            <dd>mongodb://[{% trans "USERNAME" %}:{% trans "PASSWORD" %}@]{{ host }}:27017/{% trans "DATABASE" %}</dd>
-            {% endif %} <!-- ends else block -->
-        {% endwith %}
-        </dl>
+      {% if not instance.hosts %}
+          <dt>{% trans "Host" %}</dt>
+          <dd>{% trans "Not Assigned" %}</dd>
+      {% else %}
+          <dt>{% trans "Host" %}</dt>
+          {% for entry in instance.hosts %}
+              <dd>{% if instance.hosts|length > 1 %}<b>{{ entry.type }}:</b> {% endif %}{{ entry.host }}</dd>
+          {% endfor %}
+          <dt>{% trans "Database Port" %}</dt>
+          <dd>27017</dd>
+          <dt>{% trans "Connection Examples" %}</dt>
+          {% for entry in instance.hosts %}
+              <dd style="word-break: break-all;">{% if instance.hosts|length > 1 %}<b>{{ entry.type }}:</b> {% endif %}mongo --host {{ entry.host|url_host }}{% if entry.host|is_ipv6 %} --ipv6{% endif %}</dd>
+              <dd style="word-break: break-all;">{% if instance.hosts|length > 1 %}<b>{{ entry.type }}:</b> {% endif %}mongodb://[{% trans "USERNAME" %}:{% trans "PASSWORD" %}@]{{ entry.host|url_host }}:27017/{% trans "DATABASE" %}</dd>
+          {% endfor %}
+      {% endif %}
     {% endif %}
+    </dl>
 {% endblock %}

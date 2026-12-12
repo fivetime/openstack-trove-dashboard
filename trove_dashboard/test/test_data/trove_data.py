@@ -393,6 +393,7 @@ DATASTORE_VERTICA = {
 
 VERSION_ONE = {
     "name": "5.5",
+    "version": "5.5",
     "links": [],
     "image": "b7956bb5-920e-4299-b68e-2347d830d939",
     "active": 1,
@@ -403,6 +404,7 @@ VERSION_ONE = {
 
 VERSION_TWO = {
     "name": "5.6",
+    "version": "5.6",
     "links": [],
     "image": "c7956bb5-920e-4299-b68e-2347d830d938",
     "datastore": "537fb940-b5eb-40d9-bdbd-91a3dcb9c17d",
@@ -433,6 +435,7 @@ FLAVOR_THREE = {
 
 VERSION_MONGODB_2_6 = {
     "name": "2.6",
+    "version": "2.6",
     "links": [],
     "image": "c7956bb5-920e-4299-b68e-2347d830d937",
     "active": 1,
@@ -443,6 +446,7 @@ VERSION_MONGODB_2_6 = {
 
 VERSION_REDIS_3_0 = {
     "name": "3.0",
+    "version": "3.0",
     "links": [],
     "image": "c7956bb5-920e-4299-b68e-2347d830d938",
     "active": 1,
@@ -453,6 +457,7 @@ VERSION_REDIS_3_0 = {
 
 VERSION_VERTICA_7_1 = {
     "name": "7.1",
+    "version": "7.1",
     "links": [],
     "image": "c7956bb5-920e-4299-b68e-2347d830d939",
     "active": 1,

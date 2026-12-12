@@ -1,5 +1,6 @@
 {% extends "project/database_clusters/_detail_overview.html" %}
 {% load i18n sizeformat %}
+{% load trove_addresses %}
 
 {% block connection_info %}
     <h4>{% trans "Connection Information" %}</h4>
@@ -14,8 +15,8 @@
                 <dt>{% trans "Database Port" %}</dt>
                 <dd>27017</dd>
                 <dt>{% trans "Connection Examples" %}</dt>
-                <dd>mongo --host {{ ip }}</dd>
-                <dd>mongodb://[{% trans "USERNAME" %}:{% trans "PASSWORD" %}@]{{ ip }}:27017/{% trans "DATABASE" %}</dd>
+                <dd>mongo --host {{ ip|url_host }}{% if ip|is_ipv6 %} --ipv6{% endif %}</dd>
+                <dd>mongodb://[{% trans "USERNAME" %}:{% trans "PASSWORD" %}@]{{ ip|url_host }}:27017/{% trans "DATABASE" %}</dd>
             {% endif %} <!-- ends else block -->
         {% endwith %}
     </dl>

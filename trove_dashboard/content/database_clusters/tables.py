@@ -33,6 +33,8 @@ from horizon.utils import memoized
 from trove_dashboard import api
 from trove_dashboard.content.database_clusters import cluster_manager
 from trove_dashboard.content.databases import db_capability
+from trove_dashboard.content.databases import frozen
+from trove_dashboard.utils import addresses
 
 LOG = logging.getLogger(__name__)
 
@@ -176,7 +178,16 @@ def get_size(cluster):
 
 
 def get_task(cluster):
+    # Frozen, unless something is under way, as Trove shows an instance.
+    if frozen.is_frozen(cluster) and cluster.task["name"] == 'NONE':
+        return "FROZEN"
     return cluster.task["name"]
+
+
+TASK_DISPLAY_CHOICES = (
+    ("FROZEN", pgettext_lazy("Current status of a Database Instance",
+                             "Frozen")),
+)
 
 
 def get_health(cluster):
@@ -195,9 +206,10 @@ HEALTH_DISPLAY_CHOICES = (
 )
 
 
-class ClustersTable(tables.DataTable):
+class ClustersTable(frozen.FrozenTableMixin, tables.DataTable):
     TASK_CHOICES = (
         ("none", True),
+        ("frozen", False),
     )
     name = tables.Column("name",
                          link=("horizon:project:database_clusters:detail"),
@@ -213,7 +225,8 @@ class ClustersTable(tables.DataTable):
                          filters=(title, filters.replace_underscores),
                          verbose_name=_("Current Task"),
                          status=True,
-                         status_choices=TASK_CHOICES)
+                         status_choices=TASK_CHOICES,
+                         display_choices=TASK_DISPLAY_CHOICES)
     health = tables.Column(get_health,
                            display_choices=HEALTH_DISPLAY_CHOICES,
                            verbose_name=_("Health"))
@@ -270,7 +283,7 @@ def get_host(instance):
     if hasattr(instance, "hostname"):
         return instance.hostname
     elif hasattr(instance, "ip") and instance.ip:
-        return instance.ip[0]
+        return ", ".join(addresses.plain(instance.ip))
     return _("Not Assigned")
 
 

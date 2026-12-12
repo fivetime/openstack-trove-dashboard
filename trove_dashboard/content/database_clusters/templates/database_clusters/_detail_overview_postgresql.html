@@ -1,10 +1,11 @@
 {% extends "project/database_clusters/_detail_overview.html" %}
 {% load i18n sizeformat %}
+{% load trove_addresses %}
 
 {% block endpoint_examples %}
     <dt>{% trans "Connection Examples" %}</dt>
     <dd>psql -h {{ cluster.endpoint.address }} -p {{ cluster.endpoint.port }} -U {% trans "USERNAME" %} -d {% trans "DATABASE" %}</dd>
-    <dd>postgresql://{% trans "USERNAME" %}:{% trans "PASSWORD" %}@{{ cluster.endpoint.address }}:{{ cluster.endpoint.port }}/{% trans "DATABASE" %}</dd>
+    <dd>postgresql://{% trans "USERNAME" %}:{% trans "PASSWORD" %}@{{ cluster.endpoint.address|url_host }}:{{ cluster.endpoint.port }}/{% trans "DATABASE" %}</dd>
     {% if cluster.read_endpoint %}
         <dd>psql -h {{ cluster.read_endpoint.address }} -p {{ cluster.read_endpoint.port }} -U {% trans "USERNAME" %} -d {% trans "DATABASE" %}</dd>
     {% endif %}
@@ -22,7 +23,7 @@
                 <dd>{{ ip }}</dd>
                 <dt>{% trans "Connection Examples" %}</dt>
                 <dd>psql -h {{ ip }} -p 5432 -U {% trans "USERNAME" %} -d {% trans "DATABASE" %}</dd>
-                <dd>postgresql://{% trans "USERNAME" %}:{% trans "PASSWORD" %}@{{ ip }}:5432/{% trans "DATABASE" %}</dd>
+                <dd>postgresql://{% trans "USERNAME" %}:{% trans "PASSWORD" %}@{{ ip|url_host }}:5432/{% trans "DATABASE" %}</dd>
             {% endif %}
         {% endwith %}
     </dl>

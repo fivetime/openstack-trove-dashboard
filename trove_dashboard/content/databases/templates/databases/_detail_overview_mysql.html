@@ -1,31 +1,25 @@
 {% extends "project/databases/_detail_overview.html" %}
 {% load i18n sizeformat %}
+{% load trove_addresses %}
 
 {% block connection_info %}
     <h4>{% trans "Connection Information" %}</h4>
     <hr class="header_rule">
     <dl class="dl-horizontal">
-      {% if not instance.addresses and not instance.hostname %}
+      {% if not instance.hosts %}
           <dt>{% trans "Host" %}</dt>
           <dd>{% trans "Not Assigned" %}</dd>
       {% else %}
           <dt>{% trans "Host" %}</dt>
-          {% if instance.addresses %}
-              {% for addr in instance.addresses %}
-                  <dd>{% if instance.addresses|length > 1 %}<b>{{ addr.type }}:</b> {% endif %}{{ addr.address }}</dd>
-              {% endfor %}
-          {% else %}
-              <dd>{{ instance.hostname }}</dd>
-          {% endif %}
+          {% for entry in instance.hosts %}
+              <dd>{% if instance.hosts|length > 1 %}<b>{{ entry.type }}:</b> {% endif %}{{ entry.host }}</dd>
+          {% endfor %}
           <dt>{% trans "Database Port" %}</dt>
           <dd>3306</dd>
           <dt>{% trans "Connection Examples" %}</dt>
-          {% for addr in instance.addresses %}
-              <dd style="word-break: break-all;">{% if instance.addresses|length > 1 %}<b>{{ addr.type }}:</b> {% endif %}mysql -h {{ addr.address }} -u {% trans "USERNAME" %} -p</dd>
-              <dd style="word-break: break-all;">{% if instance.addresses|length > 1 %}<b>{{ addr.type }}:</b> {% endif %}mysql://{% trans "USERNAME" %}:{% trans "PASSWORD" %}@{{ addr.address }}:3306/{% trans "DATABASE" %}</dd>
-          {% empty %}
-              <dd style="word-break: break-all;">mysql -h {{ instance.hostname }} -u {% trans "USERNAME" %} -p</dd>
-              <dd style="word-break: break-all;">mysql://{% trans "USERNAME" %}:{% trans "PASSWORD" %}@{{ instance.hostname }}:3306/{% trans "DATABASE" %}</dd>
+          {% for entry in instance.hosts %}
+              <dd style="word-break: break-all;">{% if instance.hosts|length > 1 %}<b>{{ entry.type }}:</b> {% endif %}mysql -h {{ entry.host }} -u {% trans "USERNAME" %} -p</dd>
+              <dd style="word-break: break-all;">{% if instance.hosts|length > 1 %}<b>{{ entry.type }}:</b> {% endif %}mysql://{% trans "USERNAME" %}:{% trans "PASSWORD" %}@{{ entry.host|url_host }}:3306/{% trans "DATABASE" %}</dd>
           {% endfor %}
       {% endif %}
     </dl>

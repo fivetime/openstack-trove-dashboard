@@ -36,6 +36,7 @@ from trove_dashboard.content.database_clusters \
 from trove_dashboard.content.database_clusters import forms
 from trove_dashboard.content.database_clusters import tables
 from trove_dashboard.content.database_clusters import tabs
+from trove_dashboard.utils import addresses
 
 
 LOG = logging.getLogger(__name__)
@@ -129,6 +130,7 @@ class DetailView(horizon_tabs.TabbedTableView):
             LOG.error('Unable to retrieve flavor details '
                       'for database cluster: %s' % cluster_id)
         cluster.num_instances = len(cluster.instances)
+        cluster.ip = addresses.plain(getattr(cluster, 'ip', None))
 
         # TODO(saurabhs) Set mgmt_url to display Mgmt Console URL on
         # cluster details page

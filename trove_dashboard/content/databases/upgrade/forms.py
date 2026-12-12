@@ -42,6 +42,8 @@ class UpgradeInstanceForm(forms.SelfHandlingForm):
             current_datastore_version)
         datastore_versions = initial.get('datastore_versions') or []
         choices = [(dsv.id, dsv.name) for dsv in datastore_versions]
+        if not choices:
+            choices = [('', _("No version to upgrade to"))]
         self.fields['new_datastore_version'].choices = choices
 
     def handle(self, request, data):

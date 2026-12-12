@@ -19,23 +19,49 @@ from unittest import mock
 
 import django
 from django import http
+from django.test.utils import override_settings
 from django.urls import reverse
 from horizon import exceptions
 from openstack_auth import policy
 from openstack_dashboard import api as dash_api
 from troveclient import common
+from troveclient.v1 import datastores
+from troveclient.v1 import instances
 
 from trove_dashboard import api
 from trove_dashboard.content.databases import forms
 from trove_dashboard.content.databases import tables
 from trove_dashboard.content.databases import views
+from trove_dashboard.content.databases.upgrade import versions
 from trove_dashboard.content.databases.workflows import create_instance
 from trove_dashboard.test import helpers as test
+from trove_dashboard.test.test_data import trove_data
 from trove_dashboard.utils import common as common_utils
 
 INDEX_URL = reverse('horizon:project:databases:index')
 LAUNCH_URL = reverse('horizon:project:databases:launch')
 DETAILS_URL = reverse('horizon:project:databases:detail', args=['id'])
+
+
+def _instance(datastore='mysql', version='8.4', **data):
+    return instances.Instance(instances.Instances(None), dict(
+        trove_data.DATABASE_DATA_ONE,
+        datastore={'type': datastore, 'version': version}, **data),
+        loaded=True)
+
+
+def _dual_stack(**data):
+    return _instance(
+        ip=['10.0.0.3', '2001:db8::3'],
+        addresses=[{'type': 'private', 'address': '10.0.0.3'},
+                   {'type': 'private', 'address': '2001:db8::3'}], **data)
+
+
+def _version(name, number=None):
+    return datastores.DatastoreVersion(
+        datastores.DatastoreVersions(None),
+        {'id': 'id-' + name, 'name': name, 'version': number or name},
+        loaded=True)
 
 
 class DatabaseTests(test.TestCase):
@@ -432,6 +458,36 @@ class DatabaseTests(test.TestCase):
     def test_details_with_ip(self):
         database = self.databases.first()
         self._test_details(database, database.ip[0])
+
+    def test_details_with_both_address_families(self):
+        for datastore, examples in (
+                ('mysql', ('mysql -h 2001:db8::3 -u',
+                           '@10.0.0.3:3306/', '@[2001:db8::3]:3306/')),
+                ('postgresql', ('psql -h 10.0.0.3 -p', 'psql -h 2001:db8::3 ',
+                                '@[2001:db8::3]:5432/')),
+                ('redis', ('redis-cli -c -h 10.0.0.3<',
+                           'redis-cli -c -h 2001:db8::3<')),
+                ('mongodb', ('mongo --host 10.0.0.3<',
+                             'mongo --host [2001:db8::3] --ipv6<',
+                             '@][2001:db8::3]:27017/')),
+                ('cassandra', ('cqlsh 10.0.0.3 9042',
+                               'cqlsh 2001:db8::3 9042')),
+                ('couchbase', ('http://10.0.0.3:8091',
+                               'http://[2001:db8::3]:8091'))):
+            database = _dual_stack(datastore=datastore)
+            for example in examples:
+                with self.subTest(datastore=datastore, example=example):
+                    self._test_details(database, example)
+
+    def test_details_of_a_frozen_instance(self):
+        database = _instance(frozen=True, status='FROZEN',
+                             frozen_at='2026-12-09T14:00:00',
+                             frozen_reason='subscription ended')
+        self._test_details(database, 'subscription ended')
+
+    def test_details_of_an_instance_not_frozen(self):
+        database = _instance(frozen=False, frozen_at=None, frozen_reason=None)
+        self._test_details(database, 'Frozen', assert_contains=False)
 
     def test_details_with_hostname(self):
         database = self.databases.list()[1]
@@ -1504,3 +1560,96 @@ class DatabaseTests(test.TestCase):
         action.data = {'datastore': mysql, mysql: 'flavor-1'}
         action.cleaned_data = {field: 'lic-1', 'locality': None}
         self.assertIsNone(action.clean()['license'])
+
+
+GUESTS = [{'label': 'Virtual machine', 'suffix': ''},
+          {'label': 'Container', 'suffix': '-lxc'}]
+
+
+class InstanceRowTests(test.TestCase):
+    """The rows of the instances table."""
+
+    @test.create_mocks({api.trove: ('instance_list', 'flavor_list')})
+    def _row(self, instance):
+        self.mock_instance_list.return_value = common.Paginated([instance])
+        self.mock_flavor_list.return_value = self.flavors.list()
+        table = self.client.get(INDEX_URL).context['table']
+        row, = table.get_rows()
+        return row, [a.name for a in table.get_row_actions(row.datum)]
+
+    def test_both_address_families_are_shown(self):
+        row, _actions = self._row(_dual_stack())
+        self.assertIn('10.0.0.3, 2001:db8::3', str(row.cells['host'].value))
+
+    def test_a_frozen_instance(self):
+        row, actions = self._row(_instance(status='FROZEN', frozen=True,
+                                           replicas=[]))
+        self.assertEqual('Frozen', str(row.cells['status'].value))
+        self.assertEqual('status_down', row.status_class)
+        self.assertEqual(['delete'], actions)
+
+    def test_an_instance_not_frozen(self):
+        _row, actions = self._row(_instance(frozen=False))
+        self.assertIn('restart', actions)
+        self.assertIn('upgrade_instance_action', actions)
+
+    def test_upgrade_is_offered_where_trove_has_one(self):
+        for data in ({'datastore': 'mongodb'}, {'cluster_id': 'c1'},
+                     {'replicas': [{'id': 'r1'}]}):
+            with self.subTest(**data), mock.patch.object(
+                    api.trove, 'instance_get'):
+                _row, actions = self._row(_instance(**data))
+                self.assertIn('restart', actions)
+                self.assertNotIn('upgrade_instance_action', actions)
+
+
+class UpgradeVersionTests(test.TestCase):
+    def _targets(self, datastore, current, *names):
+        listed = [_version(name, name.split('-')[0]) for name in names]
+        return [v.name for v in versions.targets(datastore, current, listed)]
+
+    def test_inside_a_major_version(self):
+        self.assertEqual(
+            ['17.1', '17.5'],
+            self._targets('postgresql', '17.2',
+                          '17.1', '17.2', '17.5', '18', '16'))
+
+    def test_up_to_any_newer_version(self):
+        self.assertEqual(
+            ['11.8', '12.3'],
+            self._targets('mariadb', '11.4', '10.11', '11.4', '11.8', '12.3'))
+
+    @override_settings(TROVE_DATASTORE_VERSION_GUESTS=GUESTS)
+    def test_the_same_kind_of_guest(self):
+        names = ('11.4', '11.4-lxc', '11.8', '11.8-lxc')
+        self.assertEqual(['11.8'], self._targets('mariadb', '11.4', *names))
+        self.assertEqual(['11.8-lxc'],
+                         self._targets('mariadb', '11.4-lxc', *names))
+
+    def test_a_datastore_without_upgrade(self):
+        self.assertEqual([], self._targets('mongodb', '7.0', '7.0', '8.0'))
+
+    def test_the_number_is_the_versions_not_its_names(self):
+        listed = [_version('old', '8.4.1'), _version('new', '8.4.3'),
+                  _version('next', '9.0'), _version('odd', 'latest')]
+        self.assertEqual(
+            ['new', 'odd'],
+            [v.name for v in versions.targets('mysql', 'old', listed)])
+
+    @test.create_mocks({api.trove: ('instance_get',
+                                    'datastore_version_list')})
+    def test_form(self):
+        self.mock_instance_get.return_value = _instance(
+            datastore='mariadb', version='11.4')
+        url = reverse('horizon:project:databases:upgrade:upgrade_instance',
+                      args=['an-instance'])
+        self.mock_datastore_version_list.return_value = [
+            _version('10.11'), _version('11.4'), _version('12.3')]
+        form = self.client.get(url).context['form']
+        self.assertEqual([('id-12.3', '12.3')],
+                         form.fields['new_datastore_version'].choices)
+
+        self.mock_datastore_version_list.return_value = [_version('11.4')]
+        form = self.client.get(url).context['form']
+        self.assertEqual([('', 'No version to upgrade to')],
+                         form.fields['new_datastore_version'].choices)

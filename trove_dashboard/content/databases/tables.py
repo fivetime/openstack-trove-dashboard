@@ -35,6 +35,7 @@ from horizon.utils import filters
 from trove_dashboard import api
 from trove_dashboard.content.database_backups \
     import tables as backup_tables
+from trove_dashboard.content.databases import frozen
 from trove_dashboard.content.databases.upgrade \
     import tables as upgrade_tables
 
@@ -633,7 +634,7 @@ def get_ips(instance):
     ip_groups = {}
 
     for address in getattr(instance, 'addresses', []):
-        ip_groups[address["type"]] = [address["address"]]
+        ip_groups.setdefault(address["type"], []).append(address["address"])
 
     context = {
         "ip_groups": ip_groups,
@@ -647,6 +648,16 @@ def get_host(instance):
     elif hasattr(instance, "ip") and instance.ip:
         return get_ips(instance)
     return _("Not Assigned")
+
+
+def get_hosts(instance):
+    """Where the instance is reached: its name, or each of its addresses,
+    with the type of the address.
+    """
+    if hasattr(instance, "hostname"):
+        return [{"type": None, "host": instance.hostname}]
+    return [{"type": address["type"], "host": address["address"]}
+            for address in getattr(instance, "addresses", None) or []]
 
 
 def get_size(instance):
@@ -745,7 +756,7 @@ class UpdateInstance(tables.LinkAction):
         return (instance.status in ACTIVE_STATES)
 
 
-class InstancesTable(tables.DataTable):
+class InstancesTable(frozen.FrozenTableMixin, tables.DataTable):
     STATUS_CHOICES = (
         ("ACTIVE", True),
         ("HEALTHY", True),
@@ -758,6 +769,7 @@ class InstancesTable(tables.DataTable):
         ("SHUTDOWN", False),
         ("ERROR", False),
         ("RESTART_REQUIRED", None),
+        ("FROZEN", False),
     )
     STATUS_DISPLAY_CHOICES = (
         ("ACTIVE", pgettext_lazy("Current status of a Database Instance",
@@ -783,6 +795,8 @@ class InstancesTable(tables.DataTable):
         ("RESTART_REQUIRED",
          pgettext_lazy("Current status of a Database Instance",
                        "Restart Required")),
+        ("FROZEN", pgettext_lazy("Current status of a Database Instance",
+                                 "Frozen")),
     )
     name = tables.Column("name",
                          link="horizon:project:databases:detail",
